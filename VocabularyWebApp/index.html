@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Vocabulary App</title>
+  <style>
+    body { font-family: Arial; text-align: center; margin-top: 50px; }
+    button { margin: 5px; padding: 10px; }
+  </style>
+</head>
+<body>
+
+<h1 id="word"></h1>
+<h2 id="meaning"></h2>
+
+<img id="img" width="200" height="200" sec="">
+
+
+
+<button onclick="back()">Back</button>
+<button onclick="next()">Next</button>
+<button onclick="showMeaning()">Show Meaning</button>
+<button onclick="showImage()">Show Image</button>
+
+<script>
+
+let index = 0;
+
+let words = ["Living room", "Kitchen", "Bedroom", "Bathroom", "Dining room", "Hall", "Hallway_Corridor", "Guest room", "Study room", "Laundry room", "Garage", "Basement", "Attic", "Roof", "Chimney ", "Balcony", "Garden_Yard"];
+let meanings = ["Oturma odası", "Mutfak", "Yatak odası", "Banyo", "Yemek odası", "Salon, (ex : concert hall, school hall)", "Koridor (hallway : ev içi koridor / corridor : resmi/uzun koridor)", "Misafir odası", "Çalışma odası", "Çamaşır odası", "Garaj", "Bodrum katı", "Çatı katı", "Çatı", "Baca", "Balkon", "Bahçe"];
+
+let meaningVisible = false;
+
+let images = ["livingroom.jpg", "kitchen.jpg", "bedroom.jpg", "bathroom.jpg", "diningroom.jpg", "hall.jpg", "hallway_corridor.jpg", " ", "studyroom.jpg", "laundryroom.jpg",  "garage.jpg", "basement.jpg", "attic.jpg", "roof.jpg", "chimney.jpg", "balcony.jpg", "garden_yard"];
+let imageVisible = false;
+
+function updateUI() {
+    document.getElementById("word").innerText = words[index];
+
+    document.getElementById("meaning").innerText =
+        meaningVisible ? meanings[index] : "";
+
+    document.getElementById("img").src =
+        imageVisible ? images[index] : "";
+}
+function next() {
+    index++;
+    if(index >= words.length) index = 0;
+    meaningVisible = false;
+    updateUI();
+}
+
+function back() {
+    index--;
+    if(index < 0) index = words.length - 1;
+    meaningVisible = false;
+    updateUI();
+}
+
+function showMeaning() {
+    meaningVisible = true;
+    updateUI();
+}
+
+updateUI();
+
+function showImage() {
+    let img = document.getElementById("img");
+
+    // cache kırmak için fake değişim
+    img.src = "";
+
+    setTimeout(() => {
+        img.src = images[index] + "?t=" + new Date().getTime();
+    }, 10);
+}
+
+</script>
+
+</body>
+</html>
+
+
