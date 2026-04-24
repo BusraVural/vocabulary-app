@@ -1,82 +1,348 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Vocabulary App</title>
-  <style>
-    body { font-family: Arial; text-align: center; margin-top: 50px; }
-    button { margin: 5px; padding: 10px; }
-  </style>
+<title>Vocabulary App</title>
+
+<style>
+
+body {
+  margin: 0;
+  font-family: Arial;
+  height: 100vh;
+  display: flex;
+  gap: 20px;
+  padding: 20px;
+  background: #f5f5f5;
+}
+
+/* SOL TARAF */
+.container {
+  flex: 1;
+  background: rgb(132, 77, 77);
+  margin: 20px;
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  text-align: center;
+}
+/* SAĞ TARAF */
+.right {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.house-card {
+  background: #164363;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+
+.house {
+  width: 400px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+/* room buttons */
+.room-buttons {
+  position: absolute;
+  bottom: 100px;
+  right: 230px;
+  display: flex;
+  gap: 8px;
+  background: #164363;
+  padding: 5px;
+  border-radius: 10px;
+}
+.room-buttons button {
+  padding: 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* popup */
+#roomContent {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.5);
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  opacity: 0;
+  transition: 0.4s;
+  z-index: 1000;
+}
+
+#roomContent.show {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.4);
+  display: none;
+}
+
+.overlay.show {
+  display: block;
+}
+
+img {
+  width: 300px;
+  height: 300px;
+  object-fit: cover;
+}
+
+button {
+  padding: 10px;
+  font-size: 12px;
+  margin: 5px;
+  box-shadow: 0 20px 50px #164363;
+}
+
+#toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.8);
+  color: white;
+  padding: 10px 15px;
+  border-radius: 10px;
+  font-size: 14px;
+  opacity: 0;
+  transition: 0.3s;
+  pointer-events: none;
+}
+
+#toast.show {
+  opacity: 1;
+}
+
+
+
+
+</style>
 </head>
+
 <body>
 
-<h1 id="word"></h1>
-<h2 id="meaning"></h2>
+<!-- SOL -->
+<div class="container">
 
-<img id="img" width="200" height="200" sec="">
+  <h1 id="word"></h1>
+  <h2 id="meaning"></h2>
 
+  <img id="img">
 
+  <div>
+    <button onclick="back()">Back</button>
+    <button onclick="next()">Next</button>
+    <button onclick="showMeaning()">Meaning</button>
+    <button onclick="showImage()">Image</button>
+  </div>
 
-<button onclick="back()">Back</button>
-<button onclick="next()">Next</button>
-<button onclick="showMeaning()">Show Meaning</button>
-<button onclick="showImage()">Show Image</button>
+</div>
+
+<!-- SAĞ -->
+<div class="right">
+
+<div class="house-card">
+  <img src="house.jpg" class="house">
+
+<div class="room-list">
+  <button onclick="openRoom('living')">Living Room</button>
+  <button onclick="openRoom('kitchen')">Kitchen</button>
+  <button onclick="openRoom('bedroom')">Bedroom</button>
+  <button onclick="openRoom('bathroom')">Bathroom</button>
+  <button onclick="openRoom('study')">Study Room</button>
+</div>
+
+</div>
+
+<div class="overlay" id="overlay" onclick="closeRoom()"></div>
+<div id="roomContent"></div>
 
 <script>
 
 let index = 0;
 
-let words = ["Living room", "Kitchen", "Bedroom", "Bathroom", "Dining room", "Hall", "Hallway_Corridor", "Guest room", "Study room", "Laundry room", "Garage", "Basement", "Attic", "Roof", "Chimney ", "Balcony", "Garden_Yard"];
-let meanings = ["Oturma odası", "Mutfak", "Yatak odası", "Banyo", "Yemek odası", "Salon, (ex : concert hall, school hall)", "Koridor (hallway : ev içi koridor / corridor : resmi/uzun koridor)", "Misafir odası", "Çalışma odası", "Çamaşır odası", "Garaj", "Bodrum katı", "Çatı katı", "Çatı", "Baca", "Balkon", "Bahçe"];
+let words = ["Living room","Kitchen","Bedroom","Bathroom","Dining room","Hall","Hallway_Corridor","Guest room","Study room","Laundry room","Garage","Basement","Attic","Roof","Chimney","Balcony","Garden_Yard"];
+
+let meanings = ["Oturma odası","Mutfak","Yatak odası","Banyo","Yemek odası","Salon","Koridor","Misafir odası","Çalışma odası","Çamaşır odası","Garaj","Bodrum","Çatı katı","Çatı","Baca","Balkon","Bahçe"];
+
+let images = ["livingroom.jpg","kitchen.jpg","bedroom.jpg","bathroom.jpg","diningroom.jpg","hall.jpg","hallway_corridor.jpg","guestroom.jpg","studyroom.jpg","laundryroom.jpg","garage.jpg","basement.jpg","attic.jpg","roof.jpg","chimney.jpg","balcony.jpg","garden_yard.jpg"];
 
 let meaningVisible = false;
-
-let images = ["livingroom.jpg", "kitchen.jpg", "bedroom.jpg", "bathroom.jpg", "diningroom.jpg", "hall.jpg", "hallway_corridor.jpg", " ", "studyroom.jpg", "laundryroom.jpg",  "garage.jpg", "basement.jpg", "attic.jpg", "roof.jpg", "chimney.jpg", "balcony.jpg", "garden_yard"];
 let imageVisible = false;
 
 function updateUI() {
-    document.getElementById("word").innerText = words[index];
-
-    document.getElementById("meaning").innerText =
-        meaningVisible ? meanings[index] : "";
-
-    document.getElementById("img").src =
-        imageVisible ? images[index] : "";
+  document.getElementById("word").innerText = words[index];
+  document.getElementById("meaning").innerText = meaningVisible ? meanings[index] : "";
+  document.getElementById("img").src = imageVisible ? images[index] : "";
 }
+
 function next() {
-    index++;
-    if(index >= words.length) index = 0;
-    meaningVisible = false;
-    updateUI();
+  index = (index + 1) % words.length;
+  meaningVisible = false;
+  imageVisible = false;
+  updateUI();
 }
 
 function back() {
-    index--;
-    if(index < 0) index = words.length - 1;
-    meaningVisible = false;
-    updateUI();
+  index = (index - 1 + words.length) % words.length;
+  meaningVisible = false;
+  imageVisible = false;
+  updateUI();
 }
 
 function showMeaning() {
-    meaningVisible = true;
-    updateUI();
+  meaningVisible = true;
+  updateUI();
+}
+
+function showImage() {
+  imageVisible = true;
+  updateUI();
+}
+
+/* house system */
+let house = {
+  kitchen: {
+    en: "Kitchen",
+    tr: "Mutfak",
+    items: [
+    {en: "Fridge", tr: "Buzdolabı"},
+    {en: "Spoon", tr: "Kaşık"},
+    {en: "Fork", tr: "Çatal"},
+    {en: "Knife", tr: "Çatal"},
+    {en: "Napkin/Tissue", tr: "Peçete/mendil"},
+    {en: "Plate", tr: "Tabak"},
+    {en: "Bowl", tr: "Kase"},
+    {en: "Glass", tr: "Bardak"},
+    
+  ]
+  },
+  bedroom: {
+    en: "Bedroom",
+    tr: "Yatak Odası",
+    items: [
+    {en: "Bed", tr: "Yatak"},
+    {en: "Wardrobe", tr: "Gardırop"},
+    {en: "Mirror", tr: "Ayna"},
+    {en: "Night stand", tr: "Komodin"},
+  ]
+  },
+
+
+   bathroom: {
+    en: "Bathroom",
+    tr: "Banyo",
+    items: [
+    {en: "Bath", tr: "Banyo"},
+    {en: "Sink", tr: "Lavabo"},
+    {en: "Mirror", tr: "Ayna"},
+    {en: "Toilet", tr: "Klozet"},
+  ]
+  },
+ study: {
+    en: "Study Room",
+    tr: "Çalışma Odası",
+    items: [
+    {en: "Desk", tr: "Çalışma masası"},
+    {en: "Chair", tr: "Sandalye"},
+    {en: "Bookshelf", tr: "Kitaplık"},
+    {en: "Book", tr: "Kitap"},
+    {en: "Laptop/Computer", tr: "Bilgisayar"},
+    {en: "Lamp", tr: "Lamba/Masa lambası"},
+    {en: "Notebook", tr: "Defter"},
+    {en: "Pen/Pencil", tr: "Kalem/Kurşun kalem"},
+    {en: "Printer", tr: "Yazıcı"},
+    {en: "Headphones", tr: "Kulaklık"},
+    {en: "Calendar", tr: "Takvim"},
+    {en: "Paper", tr: "Kağıt"},
+  ]
+  },
+
+
+
+
+  living: {
+    en: "Living Room",
+    tr: "Oturma Odası",
+    items: [
+      { en: "TV", tr: "Televizyon" },
+      { en: "Sofa", tr: "Kanepe" },
+      { en: "Table", tr: "Masa" },
+      { en: "Armchair", tr: "Koltuk" },
+      { en: "Carpet", tr: "Halı" },
+      { en: "Clock", tr: "Duvar saati" },
+      { en: "Curtain", tr: "Perde" },
+      { en: "Light", tr: "Lamba, ışık" },
+      { en: "Wallpaper", tr: "Duvar kağıdı" }
+    ]
+  }
+};
+
+function openRoom(room) {
+  if (!house[room]) return;
+
+  let data = house[room];
+
+  let box = document.getElementById("roomContent");
+  let overlay = document.getElementById("overlay");
+
+  box.innerHTML = `
+    <h2>${data.en}</h2>
+    <div id="items">
+      ${data.items.map((item, i) =>
+        `<p onclick="showMeaning('${room}', ${i})" style="cursor:pointer;">
+          ${item.en}
+        </p>`
+      ).join("")}
+    </div>
+  `;
+
+  box.classList.add("show");
+  overlay.classList.add("show");
+}
+function closeRoom() {
+  document.getElementById("roomContent").classList.remove("show");
+  document.getElementById("overlay").classList.remove("show");
+}
+
+function showMeaning(room, index) {
+  let item = house[room].items[index];
+
+  let toast = document.getElementById("toast");
+
+  toast.innerText = item.tr;
+  toast.classList.add("show");
+
+  setTimeout(() => {
+    toast.classList.remove("show");
+  }, 1500);
 }
 
 updateUI();
-
-function showImage() {
-    let img = document.getElementById("img");
-
-    // cache kırmak için fake değişim
-    img.src = "";
-
-    setTimeout(() => {
-        img.src = images[index] + "?t=" + new Date().getTime();
-    }, 10);
-}
 
 </script>
 
 </body>
 </html>
 
-
+<div id="toast"></div>
